@@ -3,6 +3,8 @@ using Dapper;
 using DiarSpeicher.Core.Domain.Entities;
 using DiarSpeicher.Core.Domain.Enums;
 using DiarSpeicher.Infrastructure.Data.Extensions;
+using DiarSpeicher.Infrastructure.Filesystem;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 
 namespace DiarSpeicher.Infrastructure.Catalog;
@@ -152,6 +154,9 @@ public sealed partial class DiarSpeicherService
             throw new InvalidOperationException("Esa ruta es una raiz de bibliotecas. Elige o crea una carpeta dentro de ella.");
         }
 
+        await using var conn = await _connectionFactory.CreateOpenConnectionAsync(ct);
+        await EnsurePathFreeAsync(conn, fullPath, exceptId: null);
+
         if (!Directory.Exists(fullPath))
         {
             Directory.CreateDirectory(fullPath);
@@ -170,7 +175,6 @@ public sealed partial class DiarSpeicherService
             Config = config
         };
 
-        await using var conn = await _connectionFactory.CreateOpenConnectionAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
 
         const string insertConfigSql = """
@@ -250,6 +254,11 @@ public sealed partial class DiarSpeicherService
 
         var oldPath = library.Path;
         var newPath = ResolveLibraryMove(library, input.Path);
+        if (newPath != null)
+        {
+            await EnsurePathFreeAsync(conn, newPath, library.Id);
+        }
+
         var now = DateTimeOffset.UtcNow;
         library.UpdatedAt = now;
 
@@ -314,6 +323,30 @@ public sealed partial class DiarSpeicherService
             mediaCountSql, new { LibraryId = library.Id });
 
         return ToLibraryDto(library, mediaCount);
+    }
+
+    private static async Task EnsurePathFreeAsync(SqliteConnection conn, string path, string? exceptId)
+    {
+        const string sql = """
+            SELECT "Id", "Name", "Path"
+            FROM "Libraries"
+            WHERE @ExceptId IS NULL OR "Id" <> @ExceptId;
+            """;
+
+        var libraries = await conn.QueryAsync<Library>(sql, new { ExceptId = exceptId });
+        foreach (var other in libraries)
+        {
+            var inside = LibraryRootsOptions.IsInside(path, other.Path);
+            var contains = LibraryRootsOptions.IsInside(other.Path, path);
+            if (!inside && !contains) continue;
+
+            throw new InvalidOperationException((inside, contains) switch
+            {
+                (true, true) => $"Esa carpeta ya es la biblioteca \"{other.Name}\".",
+                (true, false) => $"Esa carpeta esta dentro de la biblioteca \"{other.Name}\".",
+                _ => $"Esa carpeta contiene la biblioteca \"{other.Name}\".",
+            });
+        }
     }
 
     private string? ResolveLibraryMove(Library library, string? requested)

@@ -92,7 +92,7 @@ public class LibraryRootsOptions
     /// The trailing separator is mandatory: without it "/libraries-private" would pass as being
     /// inside "/libraries".
     /// </summary>
-    private static bool IsInside(string path, string root)
+    internal static bool IsInside(string path, string root)
     {
         var comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase

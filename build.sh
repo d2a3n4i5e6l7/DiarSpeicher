@@ -22,8 +22,35 @@ ARCHITECTURE="$(grep -E '^ARCHITECTURE=' .env | tail -n 1 | cut -d= -f2- | tr -d
 
 log() { printf '\n\033[1;36m==> %s\033[0m\n' "$1"; }
 
+prepare_sysroot() {
+    local target_arch="$1" sysroot="$2"
+
+    [ -f "$sysroot/.ready" ] && return
+
+    log "Preparando el sysroot de Debian trixie ($target_arch)"
+    rm -rf "$sysroot"
+    mkdir -p "$sysroot"
+    docker run --rm --platform linux/amd64 \
+        -e TARGETARCH="$target_arch" -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+        -v "$sysroot:/sysroot" \
+        debian:trixie-slim sh -euc '
+            if [ "$TARGETARCH" != "$(dpkg --print-architecture)" ]; then
+                dpkg --add-architecture "$TARGETARCH"
+            fi
+            apt-get update -qq
+            mkdir /debs && cd /debs
+            apt-get download -qq \
+                "libc6:$TARGETARCH" "libc6-dev:$TARGETARCH" linux-libc-dev \
+                "libgcc-s1:$TARGETARCH" "libgcc-14-dev:$TARGETARCH" \
+                "libstdc++6:$TARGETARCH" "libstdc++-14-dev:$TARGETARCH"
+            for deb in /debs/*.deb; do dpkg-deb -x "$deb" /sysroot; done
+            [ -e /sysroot/lib ] || ln -s usr/lib /sysroot/lib
+            chown -R "$HOST_UID:$HOST_GID" /sysroot'
+    touch "$sysroot/.ready"
+}
+
 publish_native() {
-    local target_arch rid
+    local target_arch rid sysroot
 
     target_arch="${ARCHITECTURE#*/}"
     case "$target_arch" in
@@ -41,9 +68,13 @@ publish_native() {
         exit 1
     fi
 
+    sysroot="${XDG_CACHE_HOME:-$HOME/.cache}/diarspeicher/sysroot-trixie-$target_arch"
+    prepare_sysroot "$target_arch" "$sysroot"
+
     log "Compilando el binario nativo ($rid)"
     rm -rf "$PUBLISH_DIR"
-    dotnet publish src/DiarSpeicher.Api/DiarSpeicher.Api.csproj -c Release -r "$rid" -o "$PUBLISH_DIR"
+    dotnet publish src/DiarSpeicher.Api/DiarSpeicher.Api.csproj -c Release -r "$rid" -o "$PUBLISH_DIR" \
+        -p:SysRoot="$sysroot"
     find "$PUBLISH_DIR" -name '*.dbg' -delete
 }
 

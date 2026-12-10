@@ -65,8 +65,22 @@ Tres proyectos: `Core` (dominio y utilidades sin dependencias de infraestructura
 
 ## Desplegar
 
+La compilación y el empaquetado para servidor se hacen con `build.sh`, usando la arquitectura
+definida en `ARCHITECTURE` dentro de `.env` (`linux/arm64` o `linux/amd64`):
+
 ```sh
-docker compose up -d --build
+./build.sh
+```
+
+Esto compila el binario nativo en `publish/`, construye la imagen `diarspeicher:latest` y
+genera la carpeta `dist/` con los tres ficheros necesarios para el servidor
+(`diarspeicher-image.tar.gz`, `docker-compose.yml` y `.env`).
+
+En el servidor, con esos tres ficheros en el mismo directorio:
+
+```sh
+docker load -i diarspeicher-image.tar.gz
+docker compose up -d --force-recreate
 ```
 
 El contenedor **no publica su puerto**: se une a la red externa del Gateway y solo es
@@ -77,6 +91,7 @@ identidad, así que no la abras.
 
 | Variable           | Uso                                                              |
 | ------------------ | ---------------------------------------------------------------- |
+| `ARCHITECTURE`     | Plataforma destino para `build.sh` (`linux/arm64` o `linux/amd64`) |
 | `PATH_BASE`        | Prefijo bajo el que el Gateway lo monta, sin barras. Vacío = raíz |
 | `NETWORK_NAME`     | Red Docker externa compartida con el Gateway                      |
 | `STORAGE_PATH`     | Ruta del host para base de datos, miniaturas y caché              |

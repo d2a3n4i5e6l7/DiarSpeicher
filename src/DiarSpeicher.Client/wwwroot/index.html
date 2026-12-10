@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,14 +8,1468 @@
     <base href="./" />
     <script>document.querySelector("base").href = document.baseURI;</script>
     <link rel="preload" id="webassembly" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpolygon points='40,20 135,20 185,75 185,125 135,180 40,180 40,150 55,135 55,65 40,50' fill='%23121318' stroke='%23C21818' stroke-width='6'/%3E%3Cpolygon points='80,55 115,55 150,90 150,110 115,145 80,145' fill='%23050508' stroke='%23FF2E2E' stroke-width='4'/%3E%3Cpolygon points='118,65 125,85 118,92 111,85' fill='%23C21818'/%3E%3Cpolygon points='118,135 125,115 118,108 111,115' fill='%23C21818'/%3E%3Cpolygon points='90,100 108,106 113,100 108,94' fill='%23C21818'/%3E%3Cpolygon points='146,100 128,106 123,100 128,94' fill='%23C21818'/%3E%3Cpolygon points='118,95 123,100 118,105 113,100' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpolygon points='40,20 135,20 185,75 185,125 135,180 40,180 40,150 55,135 55,65 40,50' fill='%23121318' stroke='%23C21818' stroke-width='6'/%3E%3Cpolygon points='80,55 115,55 150,90 150,110 115,145 80,145' fill='%23050508' stroke='%23FF2E2E' stroke-width='4'/%3E%3Cpolygon points='118,65 125,85 118,92 111,85' fill='%23C21818'/%3E%3Cpolygon points='118,135 125,115 118,108 111,115' fill='%23C21818'/%3E%3Cpolygon points='90,100 108,106 113,100 108,94' fill='%23C21818'/%3E%3Cpolygon points='146,100 128,106 123,100 128,94' fill='%23C21818'/%3E%3Cpolygon points='118,95 123,100 118,105 113,100' fill='%23FFFFFF'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="fonts/fonts.css" />
     <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
     <link rel="stylesheet" href="css/iron-blood.css" />
     <link rel="stylesheet" href="DiarSpeicher.Client#[.{fingerprint}].styles.css" />
     <script type="importmap"></script>
+    <style>
+        #ds-boot { position: fixed; inset: 0; z-index: 2000; background: #050508; color: #f0f2f6; transition: opacity 0.6s ease; }
+        #ds-boot.done { opacity: 0; pointer-events: none; }
+        #ds-boot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: hidden; }
+        #ds-boot.gpu canvas { visibility: visible; }
+        #ds-boot .ds-boot-top { position: absolute; top: 0; left: 0; right: 0; padding: 14px 22px; background: linear-gradient(90deg, #1c0303 0%, rgba(5, 5, 8, 0) 70%); font: 700 13px/1 "Rajdhani", sans-serif; letter-spacing: 3px; text-transform: uppercase; color: #8e95a5; }
+        #ds-boot .ds-boot-top b { color: #ff2e2e; }
+        #ds-boot .ds-boot-corner { position: absolute; width: 22px; height: 22px; border: 0 solid #c21818; opacity: 0.8; }
+        #ds-boot .tl { top: 64px; left: 18px; border-top-width: 2px; border-left-width: 2px; }
+        #ds-boot .tr { top: 64px; right: 18px; border-top-width: 2px; border-right-width: 2px; }
+        #ds-boot .bl { bottom: 128px; left: 18px; border-bottom-width: 2px; border-left-width: 2px; }
+        #ds-boot .br { bottom: 128px; right: 18px; border-bottom-width: 2px; border-right-width: 2px; }
+        #ds-boot .ds-boot-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr minmax(280px, 520px) 1fr; align-items: end; gap: 24px; padding: 60px 28px 22px; background: linear-gradient(0deg, rgba(5, 5, 8, 0.9) 0%, rgba(5, 5, 8, 0) 100%); }
+        #ds-boot .ds-boot-row { display: flex; justify-content: space-between; align-items: baseline; font: 600 13px/1 "Rajdhani", sans-serif; letter-spacing: 2px; text-transform: uppercase; color: #8e95a5; }
+        #ds-boot .ds-boot-mb { font: 500 13px "JetBrains Mono", monospace; letter-spacing: 0; color: #f0f2f6; }
+        #ds-boot .ds-boot-meter { display: grid; gap: 8px; }
+        #ds-boot .ds-boot-percent { font: 700 44px/1 "JetBrains Mono", monospace; color: #f0f2f6; text-shadow: 0 0 18px rgba(255, 46, 46, 0.55); letter-spacing: -1px; }
+        #ds-boot .ds-boot-percent span { font-size: 22px; color: #ff2e2e; margin-left: 2px; }
+        #ds-boot .ds-boot-bar { position: relative; height: 10px; background: #0a0b0e; border: 1px solid #331010; clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px); }
+        #ds-boot .ds-boot-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #660b0b, #c21818 60%, #ff2e2e); box-shadow: 0 0 12px rgba(255, 46, 46, 0.7); }
+        #ds-boot .ds-boot-bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 9.5%, rgba(5, 5, 8, 0.85) 9.5% 10%); }
+        @media (max-width: 760px) { #ds-boot .ds-boot-bottom { grid-template-columns: 1fr; } }
+    </style>
 </head>
+
 <body>
+    <div id="ds-boot" aria-hidden="true">
+        <canvas id="ds-boot-stage"></canvas>
+        <div class="ds-boot-top"><b>///</b> Secuencia de arranque · Núcleo WASM</div>
+        <div class="ds-boot-corner tl"></div><div class="ds-boot-corner tr"></div><div class="ds-boot-corner bl"></div><div class="ds-boot-corner br"></div>
+        <div class="ds-boot-bottom">
+            <div class="ds-boot-row"><span id="ds-boot-status">Iniciando</span></div>
+            <div class="ds-boot-meter">
+                <div class="ds-boot-row"><div class="ds-boot-percent"><b id="ds-boot-percent">000</b><span>%</span></div><div class="ds-boot-mb" id="ds-boot-mb">MB 0.0</div></div>
+                <div class="ds-boot-bar"><i id="ds-boot-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        window.__dsBoot = (() => {
+            const state = {
+                bytes: 0,
+                done: false,
+                progress() {
+                    const value = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--blazor-load-percentage"));
+                    return Number.isFinite(value) ? value / 100 : 0;
+                },
+                finish(release) {
+                    const overlay = document.getElementById("ds-boot");
+                    if (!overlay) {
+                        return;
+                    }
+                    overlay.classList.add("done");
+                    setTimeout(() => {
+                        overlay.remove();
+                        release?.();
+                    }, 650);
+                },
+                fallback() {
+                    const percent = document.getElementById("ds-boot-percent");
+                    const fill = document.getElementById("ds-boot-fill");
+                    const mb = document.getElementById("ds-boot-mb");
+                    const tick = () => {
+                        const p = state.done ? 1 : Math.min(0.99, state.progress());
+                        percent.textContent = String(Math.floor(p * 100)).padStart(3, "0");
+                        fill.style.width = `${p * 100}%`;
+                        mb.textContent = `MB ${(state.bytes / 1048576).toFixed(1)}`;
+                        if (state.done) {
+                            state.finish();
+                            return;
+                        }
+                        requestAnimationFrame(tick);
+                    };
+                    requestAnimationFrame(tick);
+                },
+            };
+            return state;
+        })();
+    </script>
+    <script type="module">
+const BAKE_VERSION = 1;
+
+const STEEL_DOOR = { size: 1024, seed: 3, paint: "#a81414", metal: "#b8bcc6", chips: 0, scratches: 0.35, mottle: 0.22, panels: 0, gloss: 0.3 };
+const STEEL_GUN = { size: 512, seed: 5, paint: "#2a2d36", metal: "#9ea3ae", chips: -0.03, scratches: 0.3, mottle: 0.25, panels: 0, gloss: 0.4 };
+const STEEL_WALL = { size: 1024, seed: 9, paint: "#2a2d36", metal: "#9ea3ae", chips: -0.035, scratches: 0.15, mottle: 0.25, panels: 0, gloss: 0.4 };
+
+const PARAMS = /* wgsl */ `
+struct Params { seed: f32, size: f32, chips: f32, scratches: f32, mottle: f32, panels: f32, gloss: f32, pad: f32, paint: vec4f, metal: vec4f }
+@group(0) @binding(0) var<uniform> P: Params;
+`;
+
+const BAKE = PARAMS + /* wgsl */ `
+@group(0) @binding(1) var outAlbedo: texture_storage_2d<rgba8unorm, write>;
+@group(0) @binding(2) var outOrm: texture_storage_2d<rgba8unorm, write>;
+@group(0) @binding(3) var outHeight: texture_storage_2d<r32float, write>;
+
+fn hash(p0: vec2f) -> f32 {
+    var p = fract(p0 * vec2f(123.34, 456.21) + P.seed * 0.137);
+    p = p + dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+fn hash2(p: vec2f) -> vec2f { return vec2f(hash(p), hash(p + 17.31)); }
+fn vnoise(p: vec2f) -> f32 {
+    let i = floor(p);
+    let f = fract(p);
+    let u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2f(1.0, 0.0)), u.x), mix(hash(i + vec2f(0.0, 1.0)), hash(i + vec2f(1.0, 1.0)), u.x), u.y);
+}
+fn fbm(p0: vec2f) -> f32 {
+    var p = p0;
+    var v = 0.0;
+    var a = 0.5;
+    for (var i = 0; i < 5; i++) { v += a * vnoise(p); p = p * 2.03 + 11.7; a *= 0.5; }
+    return v;
+}
+fn rot(a: f32) -> mat2x2f { let c = cos(a); let s = sin(a); return mat2x2f(c, -s, s, c); }
+fn segDist(p: vec2f, a: vec2f, b: vec2f) -> f32 {
+    let pa = p - a;
+    let ba = b - a;
+    return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
+fn scratchLayer(uv: vec2f, cells: f32, width: f32, chance: f32) -> f32 {
+    let g = uv * cells;
+    let id = floor(g);
+    var best = 0.0;
+    for (var y = -1; y <= 1; y++) {
+        for (var x = -1; x <= 1; x++) {
+            let c = id + vec2f(f32(x), f32(y));
+            if (hash(c + 3.1) > chance) { continue; }
+            let o = c + hash2(c);
+            let ang = hash(c + 9.7) * 3.14159;
+            let len = mix(0.4, 1.6, hash(c + 5.3));
+            let d = vec2f(cos(ang), sin(ang)) * len;
+            let dist = segDist(g, o - d, o + d) / cells;
+            best = max(best, (1.0 - smoothstep(width * 0.5, width, dist)) * mix(0.45, 1.0, hash(c + 1.9)));
+        }
+    }
+    return best;
+}
+fn curves(uv: vec2f) -> f32 {
+    var v = 0.0;
+    for (var i = 0; i < 4; i++) {
+        let fi = f32(i);
+        let q = rot(hash(vec2f(fi, 2.0)) * 3.14159) * (uv - 0.5) + 0.5;
+        let y = hash(vec2f(fi, 7.0)) + 0.08 * sin(q.x * mix(4.0, 9.0, hash(vec2f(fi, 4.0))) + fi * 2.1);
+        let d = abs(q.y - y);
+        let span = smoothstep(0.0, 0.1, q.x - hash(vec2f(fi, 5.0)) * 0.5) * smoothstep(0.0, 0.1, hash(vec2f(fi, 6.0)) * 0.5 + 0.5 - q.x);
+        v = max(v, (1.0 - smoothstep(0.0016, 0.004, d)) * span * 0.85);
+    }
+    return v;
+}
+fn chipMask(uv: vec2f) -> f32 {
+    let cluster = fbm(uv * 3.1 + 7.1);
+    let s = rot(0.7 + (fbm(uv * 1.3) - 0.5) * 1.2) * uv;
+    let streak = fbm(vec2f(s.x * 70.0, s.y * 9.0));
+    let detail = fbm(uv * 34.0 + 3.3);
+    let v = cluster * 0.55 + streak * 0.3 + detail * 0.35;
+    return smoothstep(0.73 - P.chips, 0.75 - P.chips, v);
+}
+fn panelLines(uv: vec2f) -> f32 {
+    if (P.panels <= 0.0) { return 0.0; }
+    let g = fract(uv * P.panels);
+    let e = min(min(g.x, 1.0 - g.x), min(g.y, 1.0 - g.y));
+    let d = e / P.panels;
+    let groove = 1.0 - smoothstep(0.0015, 0.0035, d);
+    let r = fract(uv * P.panels * 4.0) - 0.5;
+    let edge = step(e, 0.06);
+    let rivet = (1.0 - smoothstep(0.08, 0.11, length(r))) * edge;
+    return max(groove, rivet * 0.6);
+}
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+    let size = u32(P.size);
+    if (id.x >= size || id.y >= size) { return; }
+    let uv = (vec2f(id.xy) + 0.5) / P.size;
+    let chip = chipMask(uv);
+    let fine = scratchLayer(uv, 46.0, 0.0021, 0.6 * P.scratches);
+    let mid = scratchLayer(uv, 15.0, 0.003, 0.5 * P.scratches);
+    let wide = scratchLayer(uv, 6.0, 0.0042, 0.4 * P.scratches);
+    let scratch = max(max(fine * 0.7, mid), max(wide, curves(uv))) * (1.0 - chip);
+    let panel = panelLines(uv);
+    let height = 1.0 - chip * 0.12 - scratch * 0.05 - panel * 0.18 + (fbm(uv * 9.0) - 0.5) * 0.015;
+
+    let mottle = 1.0 + (fbm(uv * 5.0) - 0.5) * P.mottle + (fbm(uv * 40.0) - 0.5) * P.mottle * 0.4;
+    let paint = P.paint.rgb * mottle;
+    let metal = P.metal.rgb * (0.85 + 0.25 * fbm(uv * 60.0));
+    let scratched = mix(paint, vec3f(1.0, 0.86, 0.87), 0.6);
+    var col = mix(paint, scratched, scratch);
+    col = mix(col, metal, chip);
+    col = col * (1.0 - panel * 0.55);
+
+    let occlusion = 1.0 - panel * 0.6 - chip * 0.08;
+    var rough = mix(P.gloss + (fbm(uv * 12.0) - 0.5) * 0.08, 0.35, chip);
+    rough = mix(rough, 0.42, scratch);
+
+    let p = vec2i(id.xy);
+    textureStore(outAlbedo, p, vec4f(clamp(col, vec3f(0.0), vec3f(1.0)), 1.0));
+    textureStore(outOrm, p, vec4f(occlusion, clamp(rough, 0.05, 1.0), chip, 1.0));
+    textureStore(outHeight, p, vec4f(height, 0.0, 0.0, 0.0));
+}
+`;
+
+const NORMAL = PARAMS + /* wgsl */ `
+@group(0) @binding(1) var heightTex: texture_2d<f32>;
+@group(0) @binding(2) var outNormal: texture_storage_2d<rgba8unorm, write>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+    let s = i32(P.size);
+    if (id.x >= u32(s) || id.y >= u32(s)) { return; }
+    let p = vec2i(id.xy);
+    let h = textureLoad(heightTex, p, 0).r;
+    let hx = textureLoad(heightTex, vec2i((p.x + 1) % s, p.y), 0).r;
+    let hy = textureLoad(heightTex, vec2i(p.x, (p.y + 1) % s), 0).r;
+    let n = normalize(vec3f((h - hx) * P.size, (h - hy) * P.size, 250.0));
+    textureStore(outNormal, p, vec4f(n * 0.5 + 0.5, 1.0));
+}
+`;
+
+// Albedo is averaged in linear space; ORM and normal are plain data.
+const MIPS = /* wgsl */ `
+@group(0) @binding(0) var s0: texture_2d<f32>;
+@group(0) @binding(1) var s1: texture_2d<f32>;
+@group(0) @binding(2) var s2: texture_2d<f32>;
+@group(0) @binding(3) var d0: texture_storage_2d<rgba8unorm, write>;
+@group(0) @binding(4) var d1: texture_storage_2d<rgba8unorm, write>;
+@group(0) @binding(5) var d2: texture_storage_2d<rgba8unorm, write>;
+
+fn box4(t: texture_2d<f32>, b: vec2i) -> vec4f {
+    return (textureLoad(t, b, 0) + textureLoad(t, b + vec2i(1, 0), 0) + textureLoad(t, b + vec2i(0, 1), 0) + textureLoad(t, b + vec2i(1, 1), 0)) * 0.25;
+}
+fn lin(c: vec4f) -> vec4f { return vec4f(pow(c.rgb, vec3f(2.2)), c.a); }
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+    let n = textureDimensions(d0);
+    if (id.x >= n.x || id.y >= n.y) { return; }
+    let b = vec2i(id.xy) * 2;
+    let p = vec2i(id.xy);
+    let a = (lin(textureLoad(s0, b, 0)) + lin(textureLoad(s0, b + vec2i(1, 0), 0)) + lin(textureLoad(s0, b + vec2i(0, 1), 0)) + lin(textureLoad(s0, b + vec2i(1, 1), 0))) * 0.25;
+    textureStore(d0, p, vec4f(pow(a.rgb, vec3f(1.0 / 2.2)), 1.0));
+    textureStore(d1, p, box4(s1, b));
+    textureStore(d2, p, box4(s2, b));
+}
+`;
+
+const C = GPUShaderStage.COMPUTE;
+const storage = (binding, format) => ({ binding, visibility: C, storageTexture: { access: "write-only", format, viewDimension: "2d" } });
+const sampled = (binding, sampleType) => ({ binding, visibility: C, texture: { sampleType, viewDimension: "2d" } });
+const uniform = (binding) => ({ binding, visibility: C, buffer: { type: "uniform" } });
+
+function createSteelPipelines(device, { bake }) {
+    const make = (code, entries) => {
+        const layout = device.createPipelineLayout({ bindGroupLayouts: [device.createBindGroupLayout({ entries })] });
+        return device.createComputePipelineAsync({ layout, compute: { module: device.createShaderModule({ code }), entryPoint: "main" } });
+    };
+    const jobs = [make(MIPS, [sampled(0, "float"), sampled(1, "float"), sampled(2, "float"), storage(3, "rgba8unorm"), storage(4, "rgba8unorm"), storage(5, "rgba8unorm")])];
+    if (bake) {
+        jobs.push(make(BAKE, [uniform(0), storage(1, "rgba8unorm"), storage(2, "rgba8unorm"), storage(3, "r32float")]));
+        jobs.push(make(NORMAL, [uniform(0), sampled(1, "unfilterable-float"), storage(2, "rgba8unorm")]));
+    }
+    return Promise.all(jobs).then(([mips, bakePipe, normal]) => ({ mips, bake: bakePipe, normal }));
+}
+
+const STEEL_SHADER_CHARS = BAKE.length + NORMAL.length + MIPS.length;
+
+function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+function createSteel(device, opts) {
+    const size = opts.size, levels = Math.floor(Math.log2(size)) + 1;
+    const make = (viewFormats) => device.createTexture({
+        size: [size, size], mipLevelCount: levels, format: "rgba8unorm", viewFormats,
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST,
+    });
+    const albedo = make([]), orm = make([]), normal = make([]);
+    return {
+        opts, size, levels, albedo, orm, normal,
+        views: { albedo: albedo.createView(), orm: orm.createView(), normal: normal.createView() },
+    };
+}
+
+function uploadSteel(device, steel, entry) {
+    const bytes = steel.size * steel.size * 4;
+    for (const key of ["albedo", "orm", "normal"]) {
+        if (!entry[key] || entry[key].byteLength !== bytes) return false;
+    }
+    for (const key of ["albedo", "orm", "normal"]) {
+        device.queue.writeTexture({ texture: steel[key] }, entry[key], { bytesPerRow: steel.size * 4 }, [steel.size, steel.size]);
+    }
+    return true;
+}
+
+// One submit: bake (only for entries with needsBake) then the mip chain for every entry.
+function submitSteel(device, pipes, steels) {
+    const encoder = device.createCommandEncoder();
+    const temp = [];
+    for (const steel of steels.filter((s) => s.needsBake)) {
+        const o = steel.opts, paint = hexToRgb(o.paint), metal = hexToRgb(o.metal);
+        const params = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        device.queue.writeBuffer(params, 0, new Float32Array([o.seed, o.size, o.chips, o.scratches, o.mottle, o.panels, o.gloss, 0, ...paint, 0, ...metal, 0]));
+        const height = device.createTexture({ size: [o.size, o.size], format: "r32float", usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
+        temp.push(params, height);
+        const groups = Math.ceil(o.size / 8);
+        let pass = encoder.beginComputePass();
+        pass.setPipeline(pipes.bake);
+        pass.setBindGroup(0, device.createBindGroup({
+            layout: pipes.bake.getBindGroupLayout(0),
+            entries: [{ binding: 0, resource: { buffer: params } }, { binding: 1, resource: steel.albedo.createView({ mipLevelCount: 1, format: "rgba8unorm" }) }, { binding: 2, resource: steel.orm.createView({ mipLevelCount: 1 }) }, { binding: 3, resource: height.createView() }],
+        }));
+        pass.dispatchWorkgroups(groups, groups);
+        pass.end();
+        pass = encoder.beginComputePass();
+        pass.setPipeline(pipes.normal);
+        pass.setBindGroup(0, device.createBindGroup({
+            layout: pipes.normal.getBindGroupLayout(0),
+            entries: [{ binding: 0, resource: { buffer: params } }, { binding: 1, resource: height.createView() }, { binding: 2, resource: steel.normal.createView({ mipLevelCount: 1 }) }],
+        }));
+        pass.dispatchWorkgroups(groups, groups);
+        pass.end();
+    }
+    for (const steel of steels) {
+        const pass = encoder.beginComputePass();
+        pass.setPipeline(pipes.mips);
+        const layout = pipes.mips.getBindGroupLayout(0);
+        for (let level = 1; level < steel.levels; level++) {
+            const src = (t) => t.createView({ baseMipLevel: level - 1, mipLevelCount: 1, format: "rgba8unorm" });
+            const dst = (t) => t.createView({ baseMipLevel: level, mipLevelCount: 1, format: "rgba8unorm" });
+            pass.setBindGroup(0, device.createBindGroup({
+                layout,
+                entries: [src(steel.albedo), src(steel.orm), src(steel.normal), dst(steel.albedo), dst(steel.orm), dst(steel.normal)].map((resource, binding) => ({ binding, resource })),
+            }));
+            const n = Math.max(1, steel.size >> level);
+            pass.dispatchWorkgroups(Math.ceil(n / 8), Math.ceil(n / 8));
+        }
+        pass.end();
+    }
+    device.queue.submit([encoder.finish()]);
+    return device.queue.onSubmittedWorkDone().then(() => temp.forEach((r) => r.destroy()));
+}
+
+async function readbackSteel(device, steel) {
+    const bytes = steel.size * steel.size * 4, out = {};
+    const encoder = device.createCommandEncoder();
+    const buffers = ["albedo", "orm", "normal"].map((key) => {
+        const buffer = device.createBuffer({ size: bytes, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        encoder.copyTextureToBuffer({ texture: steel[key] }, { buffer, bytesPerRow: steel.size * 4 }, [steel.size, steel.size]);
+        return [key, buffer];
+    });
+    device.queue.submit([encoder.finish()]);
+    for (const [key, buffer] of buffers) {
+        await buffer.mapAsync(GPUMapMode.READ);
+        out[key] = new Uint8Array(buffer.getMappedRange().slice(0));
+        buffer.destroy();
+    }
+    return out;
+}
+
+const DB_NAME = "iron-blood-steel-gpu", STORE = "bakes";
+const cacheKey = (opts) => JSON.stringify([BAKE_VERSION, opts]);
+
+function openDb() {
+    return new Promise((resolve) => {
+        try {
+            const request = indexedDB.open(DB_NAME, 1);
+            request.onupgradeneeded = () => request.result.createObjectStore(STORE);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => resolve(null);
+            request.onblocked = () => resolve(null);
+        } catch {
+            resolve(null);
+        }
+    });
+}
+
+async function readSteelCache(optionsList) {
+    try {
+        const db = await openDb();
+        if (!db) return optionsList.map(() => null);
+        const store = db.transaction(STORE).objectStore(STORE);
+        const entries = await Promise.all(optionsList.map((o) => new Promise((resolve) => {
+            const request = store.get(cacheKey(o));
+            request.onsuccess = () => resolve(request.result ?? null);
+            request.onerror = () => resolve(null);
+        })));
+        db.close();
+        return entries;
+    } catch {
+        return optionsList.map(() => null);
+    }
+}
+
+async function writeSteelCache(opts, bytes) {
+    try {
+        const db = await openDb();
+        if (!db) return;
+        db.transaction(STORE, "readwrite").objectStore(STORE).put(bytes, cacheKey(opts));
+        db.close();
+    } catch {
+        // Quota or private mode: the bake simply runs again next visit.
+    }
+}
+
+const t0 = performance.now();
+window.__backend = "webgpu";
+const timings = { pipelinesMs: 0, bakeMs: 0, bakeCached: false, geometryMs: 0, firstFrameMs: 0 };
+
+const frozenAt = null;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const boot = window.__dsBoot;
+const $ = (id) => document.getElementById(id);
+
+const TAU = Math.PI * 2;
+const DOWNLOAD_SECONDS = 7, TOTAL_MB = 7.7, START_DELAY = 0.5, OPEN_DELAY = 0.7, OPEN_SECONDS = 3.4, CRACK = 0.12, STEP = 1 / 60;
+const HW = 4, HH = 2.2, LW = 4.3, LH = 4.9, T = 4.4, GY = 3.7, M = 0.125, LOOK_Y = 0.7;
+const MSAA = 4;
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const rand = (a, b) => a + Math.random() * (b - a);
+const chance = (expected) => Math.floor(expected + Math.random());
+
+function mulberry(seed) {
+    return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// Piecewise-linear download curve: stalls, bursts and cruising, normalised to DOWNLOAD_SECONDS.
+function makeProfile(seed) {
+    const random = mulberry(seed), points = [[0, 0]];
+    let t = 0, p = 0;
+    while (p < 1) {
+        const r = random();
+        let dt, dp;
+        if (r < 0.3) { dt = 0.35 + random() * 0.6; dp = 0.002 + random() * 0.01; }
+        else if (r < 0.62) { dt = 0.25 + random() * 0.4; dp = 0.08 + random() * 0.14; }
+        else { dt = 0.5 + random() * 0.8; dp = 0.05 + random() * 0.08; }
+        p = Math.min(1, p + dp); t += dt; points.push([t, p]);
+    }
+    const scale = DOWNLOAD_SECONDS / t;
+    return points.map(([pt, pp]) => [pt * scale, pp]);
+}
+function sampleProfile(profile, t) {
+    if (t <= 0) return 0;
+    for (let i = 1; i < profile.length; i++) {
+        if (t <= profile[i][0]) { const [t0_, p0] = profile[i - 1], [t1, p1] = profile[i]; return p0 + ((p1 - p0) * (t - t0_)) / (t1 - t0_); }
+    }
+    return 1;
+}
+
+// ---- matrices (column-major) ----
+const ident = () => { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; };
+function mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        let s = 0;
+        for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+        o[c * 4 + r] = s;
+    }
+    return o;
+}
+const trans = (x, y, z) => { const m = ident(); m[12] = x; m[13] = y; m[14] = z; return m; };
+const rotZ = (a) => { const m = ident(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; };
+function perspective(fovDeg, aspect, near, far) {
+    const f = 1 / Math.tan((fovDeg * Math.PI) / 360), m = new Float32Array(16);
+    m[0] = f / aspect; m[5] = f; m[10] = far / (near - far); m[11] = -1; m[14] = (near * far) / (near - far);
+    return m;
+}
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm3 = (a) => { const l = Math.hypot(...a); return [a[0] / l, a[1] / l, a[2] / l]; };
+function lookAt(eye, target) {
+    const z = norm3(sub(eye, target)), x = norm3(cross3([0, 1, 0], z)), y = cross3(z, x), m = new Float32Array(16);
+    m[0] = x[0]; m[1] = y[0]; m[2] = z[0];
+    m[4] = x[1]; m[5] = y[1]; m[6] = z[1];
+    m[8] = x[2]; m[9] = y[2]; m[10] = z[2];
+    m[12] = -dot3(x, eye); m[13] = -dot3(y, eye); m[14] = -dot3(z, eye); m[15] = 1;
+    return { view: m, right: x, up: y };
+}
+
+// ---- geometry: one shared vertex buffer, layout position(3) normal(3) uv(2) ----
+class Geo {
+    constructor() { this.v = []; this.i = []; this.n = 0; }
+    vert(x, y, z, nx, ny, nz, u, v) { this.v.push(x, y, z, nx, ny, nz, u, v); return this.n++; }
+    tri(a, b, c) { this.i.push(a, b, c); }
+}
+const geo = new Geo();
+
+const area = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
+const orient = (r, ccw) => ((area(r) > 0) === ccw ? r : r.slice().reverse());
+const cross2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+const crossesProper = (p, q, r, s) => cross2(p, q, r) * cross2(p, q, s) < 0 && cross2(r, s, p) * cross2(r, s, q) < 0;
+
+function inTriangle(p, a, b, c) {
+    const e = -1e-9;
+    return cross2(a, b, p) >= e && cross2(b, c, p) >= e && cross2(c, a, p) >= e;
+}
+
+// Outer ring CCW, holes CW. Holes are bridged into the outer ring, then ear-clipped.
+function triangulate(rings) {
+    const pts = [];
+    const idx = rings.map((r) => r.map((p) => pts.push(p) - 1));
+    let ring = idx[0].slice();
+    const pending = idx.slice(1).sort((a, b) => Math.max(...b.map((i) => pts[i][0])) - Math.max(...a.map((i) => pts[i][0])));
+    pending.forEach((hole, hn) => {
+        let mi = 0;
+        for (let k = 1; k < hole.length; k++) if (pts[hole[k]][0] > pts[hole[mi]][0]) mi = k;
+        const mIdx = hole[mi], mp = pts[mIdx];
+        const edges = [];
+        const addEdges = (list) => { for (let k = 0; k < list.length; k++) edges.push([pts[list[k]], pts[list[(k + 1) % list.length]]]); };
+        addEdges(ring);
+        for (const other of pending.slice(hn)) addEdges(other);
+        const order = ring.map((_, k) => k).sort((a, b) => {
+            const pa = pts[ring[a]], pb = pts[ring[b]];
+            return (pa[0] - mp[0]) ** 2 + (pa[1] - mp[1]) ** 2 - ((pb[0] - mp[0]) ** 2 + (pb[1] - mp[1]) ** 2);
+        });
+        let vi = order[0];
+        for (const k of order) {
+            const vp = pts[ring[k]];
+            if (!edges.some(([a, b]) => crossesProper(mp, vp, a, b))) { vi = k; break; }
+        }
+        const rotated = hole.slice(mi).concat(hole.slice(0, mi));
+        ring = ring.slice(0, vi + 1).concat(rotated, [mIdx, ring[vi]], ring.slice(vi + 1));
+    });
+    const tris = [];
+    const list = ring.slice();
+    while (list.length > 3) {
+        const L = list.length;
+        let clipped = false;
+        for (let k = 0; k < L && !clipped; k++) {
+            const a = list[(k + L - 1) % L], b = list[k], c = list[(k + 1) % L];
+            const A = pts[a], B = pts[b], C = pts[c];
+            if (cross2(A, B, C) <= 1e-12) continue;
+            let ok = true;
+            for (const p of list) {
+                if (p === a || p === b || p === c) continue;
+                const P = pts[p];
+                if ((P[0] === A[0] && P[1] === A[1]) || (P[0] === B[0] && P[1] === B[1]) || (P[0] === C[0] && P[1] === C[1])) continue;
+                if (inTriangle(P, A, B, C)) { ok = false; break; }
+            }
+            if (ok) { tris.push(a, b, c); list.splice(k, 1); clipped = true; }
+        }
+        if (!clipped) { tris.push(list[L - 1], list[0], list[1]); list.splice(0, 1); }
+    }
+    if (list.length === 3) tris.push(list[0], list[1], list[2]);
+    return { pts, tris };
+}
+
+// Front cap and side walls only: back faces are never visible in this scene.
+function extrude(outer, holes, depth, uvScale) {
+    const first = geo.i.length, hz = depth / 2;
+    const rings = [orient(outer, true), ...holes.map((h) => orient(h, false))];
+    const { pts, tris } = triangulate(rings);
+    const base = geo.n;
+    for (const [x, y] of pts) geo.vert(x, y, hz, 0, 0, 1, x * uvScale, y * uvScale);
+    for (let k = 0; k < tris.length; k += 3) geo.tri(base + tris[k], base + tris[k + 1], base + tris[k + 2]);
+    for (const ring of rings) {
+        let run = 0;
+        for (let k = 0; k < ring.length; k++) {
+            const p0 = ring[k], p1 = ring[(k + 1) % ring.length];
+            const dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy);
+            if (l < 1e-9) continue;
+            const nx = dy / l, ny = -dx / l;
+            const a = geo.vert(p0[0], p0[1], -hz, nx, ny, 0, run * uvScale, -hz * uvScale);
+            const b = geo.vert(p1[0], p1[1], -hz, nx, ny, 0, (run + l) * uvScale, -hz * uvScale);
+            const c = geo.vert(p1[0], p1[1], hz, nx, ny, 0, (run + l) * uvScale, hz * uvScale);
+            const d = geo.vert(p0[0], p0[1], hz, nx, ny, 0, run * uvScale, hz * uvScale);
+            geo.tri(a, b, c); geo.tri(a, c, d);
+            run += l;
+        }
+    }
+    return { first, count: geo.i.length - first };
+}
+
+function face(o, u, v, n, ue, ve) {
+    const lu = Math.hypot(...u), lv = Math.hypot(...v);
+    ue = ue ?? lu; ve = ve ?? lv;
+    const add = (p, s, t) => geo.vert(o[0] + u[0] * p + v[0] * s, o[1] + u[1] * p + v[1] * s, o[2] + u[2] * p + v[2] * s, n[0], n[1], n[2], t * ue, s * ve);
+    const a = add(0, 0, 0), b = add(1, 0, 1), c = add(1, 1, 1), d = add(0, 1, 0);
+    if (dot3(cross3(u, v), n) > 0) { geo.tri(a, b, c); geo.tri(a, c, d); } else { geo.tri(a, c, b); geo.tri(a, d, c); }
+}
+function boxMesh(w, h, d) {
+    const first = geo.i.length, x = w / 2, y = h / 2, z = d / 2;
+    face([-x, -y, z], [w, 0, 0], [0, h, 0], [0, 0, 1]);
+    face([-x, -y, -z], [w, 0, 0], [0, h, 0], [0, 0, -1]);
+    face([x, -y, -z], [0, h, 0], [0, 0, d], [1, 0, 0]);
+    face([-x, -y, -z], [0, h, 0], [0, 0, d], [-1, 0, 0]);
+    face([-x, y, -z], [w, 0, 0], [0, 0, d], [0, 1, 0]);
+    face([-x, -y, -z], [w, 0, 0], [0, 0, d], [0, -1, 0]);
+    return { first, count: geo.i.length - first };
+}
+function quadMesh(w, h, ue, ve) {
+    const first = geo.i.length;
+    face([-w / 2, -h / 2, 0], [w, 0, 0], [0, h, 0], [0, 0, 1], ue, ve);
+    return { first, count: geo.i.length - first };
+}
+function cylinderMesh(r, h, seg, axis) {
+    const first = geo.i.length, hz = h / 2;
+    const map = axis === "x" ? (x, y, z) => [z, y, -x] : (x, y, z) => [x, y, z];
+    const V = (p, n, u, v) => { const q = map(...p), m = map(...n); return geo.vert(q[0], q[1], q[2], m[0], m[1], m[2], u, v); };
+    const cb = V([0, 0, -hz], [0, 0, -1], 0, 0), ct = V([0, 0, hz], [0, 0, 1], 0, 0);
+    for (let s = 0; s < seg; s++) {
+        const a0 = (s / seg) * TAU, a1 = ((s + 1) / seg) * TAU, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const u0 = a0 * r, u1 = a1 * r;
+        const a = V([r * c0, r * s0, -hz], [c0, s0, 0], u0, -hz), b = V([r * c1, r * s1, -hz], [c1, s1, 0], u1, -hz);
+        const c = V([r * c1, r * s1, hz], [c1, s1, 0], u1, hz), d = V([r * c0, r * s0, hz], [c0, s0, 0], u0, hz);
+        geo.tri(a, b, c); geo.tri(a, c, d);
+        const e0 = V([r * c0, r * s0, hz], [0, 0, 1], r * c0, r * s0), e1 = V([r * c1, r * s1, hz], [0, 0, 1], r * c1, r * s1);
+        geo.tri(ct, e0, e1);
+        const f0 = V([r * c0, r * s0, -hz], [0, 0, -1], r * c0, r * s0), f1 = V([r * c1, r * s1, -hz], [0, 0, -1], r * c1, r * s1);
+        geo.tri(cb, f1, f0);
+    }
+    return { first, count: geo.i.length - first };
+}
+
+const circle = (cx, cy, r, n = 16) => Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * TAU) * r, cy + Math.sin((i / n) * TAU) * r]);
+function chamferRect(w, h, c, cx = 0, cy = 0) {
+    const x = w / 2, y = h / 2;
+    return [[-x + c, -y], [x - c, -y], [x, -y + c], [x, y - c], [x - c, y], [-x + c, y], [-x, y - c], [-x, -y + c]].map(([a, b]) => [a + cx, b + cy]);
+}
+
+const TOOTH = [[-0.3, false], [-0.14, true], [0.14, true], [0.3, false]];
+function gearMesh(N, thick) {
+    const r = (N * M) / 2, pitchR = r, tip = pitchR + M, root = pitchR - 1.25 * M, step = TAU / N;
+    const hub = Math.max(0.1, r * 0.26), bore = hub * 0.9, lightening = r > 0.75;
+    const pts = [];
+    for (let k = 0; k < N; k++) for (const [off, isTip] of TOOTH) {
+        const a = k * step + off * step, rad = isTip ? tip : root;
+        pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+    }
+    const holes = [circle(0, 0, bore, 16)];
+    if (lightening) {
+        const count = Math.max(4, Math.round(N / 4)), holeR = (root - hub) * 0.24, ring = (root + bore) / 2;
+        for (let i = 0; i < count; i++) holes.push(circle(Math.cos((i / count) * TAU) * ring, Math.sin((i / count) * TAU) * ring, holeR, 14));
+    }
+    return { mesh: extrude(pts, holes, thick, 1), hub, r };
+}
+
+function rackMesh(from, to, thick, toothDir, tangent) {
+    const pitch = Math.PI * M, phi = Math.atan2(toothDir[1], toothDir[0]) - Math.PI / 2;
+    const sign = Math.sign(Math.cos(phi) * tangent[0] + Math.sin(phi) * tangent[1]);
+    const lo = sign > 0 ? from : -to, hi = sign > 0 ? to : -from;
+    const k0 = Math.ceil(lo / pitch), k1 = Math.floor(hi / pitch), root = -1.25 * M, body = 0.3;
+    const pts = [[k0 * pitch, root]];
+    for (let k = k0; k < k1; k++) {
+        const c = k * pitch + pitch / 2;
+        pts.push([c - 0.3 * pitch, root], [c - 0.14 * pitch, M], [c + 0.14 * pitch, M], [c + 0.3 * pitch, root]);
+    }
+    pts.push([k1 * pitch, root], [k1 * pitch, root - body], [k0 * pitch, root - body]);
+    return { mesh: extrude(pts, [], thick, 1), phi };
+}
+
+// Phase for gear B meshing gear A along direction theta: A has a tooth on the contact line exactly when B has a gap there.
+const meshAngle = (angleA, teethA, teethB, theta) => theta + Math.PI + (Math.PI - teethA * (angleA - theta)) / teethB;
+function rackOrigin(gear, theta, angle) {
+    const pitch = Math.PI * M, s = gear.r * (angle - theta);
+    const off = s - Math.round(s / pitch) * pitch, t = [-Math.sin(theta), Math.cos(theta)];
+    return [gear.x + gear.r * Math.cos(theta) + t[0] * off, gear.y + gear.r * Math.sin(theta) + t[1] * off];
+}
+
+// ---- scene objects ----
+const STYLE = {
+    door: { group: "door", kind: 0, tint: [1, 1, 1], par: [1, 1, 0.55, 1] },
+    gun: { group: "gun", kind: 0, tint: [1, 1, 1], par: [1, 1, 0.8, 1] },
+    wall: { group: "wall", kind: 4, tint: [0.456, 0.456, 0.503], par: [1, 1, 0.55, 1] },
+    shell: { group: "wall", kind: 0, tint: [0.184, 0.184, 0.216], par: [0.7, 0.6, 0.25, 0] },
+    rod: { group: "gun", kind: 1, tint: [0.479, 0.503, 0.565], par: [0.32, 1, 0.9, 0] },
+    hazard: { group: "gun", kind: 2, tint: [1, 1, 1], par: [0.55, 0.35, 0.6, 0] },
+    glow: { group: "gun", kind: 3, tint: [1, 0.1, 0.1], par: [0, 0, 0, 0] },
+};
+const objs = [];
+const draws = [];
+function addObj(mesh, style, local, count = 1) {
+    const first = objs.length;
+    const list = Array.isArray(local) ? local : [local];
+    for (const m of list) objs.push({ style, local: m });
+    draws.push({ group: STYLE[style].group, mesh, first, count: list.length });
+    return first;
+}
+
+const gears = [];
+const shadows = [];
+const scene = { leafL: [], leafR: [], gearObjs: [], bolts: [], glowObjs: [] };
+
+function addGear({ N, z, thick = 0.3, style = "gun", accent = false, meshWith, shaftWith, theta = 0, x = 0, y = 0 }) {
+    const r = (N * M) / 2, g = { N, r, z, theta, angle: 0, mode: "root", x, y };
+    if (meshWith) Object.assign(g, { mode: "mesh", from: meshWith, x: meshWith.x + (meshWith.r + r) * Math.cos(theta), y: meshWith.y + (meshWith.r + r) * Math.sin(theta) });
+    else if (shaftWith) Object.assign(g, { mode: "shaft", from: shaftWith, x: shaftWith.x, y: shaftWith.y });
+    const built = gearMesh(N, thick);
+    g.obj = addObj(built.mesh, style, trans(g.x, g.y, z));
+    scene.gearObjs.push(g);
+    addObj(cylinderMesh(built.hub, thick + 0.12, 28), style, trans(g.x, g.y, z));
+    if (accent) scene.glowObjs.push(addObj(cylinderMesh(built.hub * 0.58, thick + 0.2, 24), "glow", trans(g.x, g.y, z)));
+    shadows.push([g.x, g.y, z - thick / 2 - 0.04, (r + M) * 2.5]);
+    gears.push(g);
+    return g;
+}
+function updateTrain(root) {
+    for (const g of gears) {
+        if (g.mode === "root") g.angle = root;
+        else if (g.mode === "mesh") g.angle = meshAngle(g.from.angle, g.from.N, g.N, g.theta);
+        else g.angle = g.from.angle;
+    }
+}
+
+function buildScene() {
+    const started = performance.now();
+    const rect = (w, h) => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+    addObj(extrude(rect(52, 32), [chamferRect(2 * HW, 2 * HH, 0.45)], 0.59, 0.33), "wall", trans(0, 0, -0.175));
+    addObj(extrude(chamferRect(2 * HW + 1.3, 2 * HH + 1.3, 0.8), [chamferRect(2 * HW, 2 * HH, 0.45)], 0.08, 0.8), "gun", trans(0, 0, 0.2));
+
+    const shellMesh = (() => {
+        const first = geo.i.length, x = 4.7, y = 2.8, z0 = -6, z1 = -0.5, s = 1.6;
+        face([-x, -y, z0], [2 * x, 0, 0], [0, 2 * y, 0], [0, 0, 1], s, s);
+        face([-x, -y, z0], [0, 2 * y, 0], [0, 0, z1 - z0], [1, 0, 0], s, s);
+        face([x, -y, z0], [0, 2 * y, 0], [0, 0, z1 - z0], [-1, 0, 0], s, s);
+        face([-x, y, z0], [2 * x, 0, 0], [0, 0, z1 - z0], [0, -1, 0], s, s);
+        face([-x, -y, z0], [2 * x, 0, 0], [0, 0, z1 - z0], [0, 1, 0], s, s);
+        return { first, count: geo.i.length - first };
+    })();
+    addObj(shellMesh, "shell", ident());
+
+    const rivetMesh = cylinderMesh(0.065, 0.05, 10);
+    const stripe = quadMesh(0.5, LH, 0.5, LH);
+    const handle = boxMesh(0.9, 0.18, 0.05);
+    for (const side of [-1, 1]) {
+        const list = side < 0 ? scene.leafL : scene.leafR;
+        const own = (idx, count = 1) => { for (let k = 0; k < count; k++) list.push(idx + k); };
+        own(addObj(extrude([[side * 0.02, -LH / 2], [side * LW, -LH / 2], [side * LW, LH / 2], [side * 0.02, LH / 2]], [], 0.2, 0.6), "door", trans(0, 0, -0.08)));
+        const pw = LW - 1.05, ph = LH - 1.1, px = side * (0.62 + pw / 2);
+        own(addObj(extrude(chamferRect(pw, ph, 0.3, px, 0), [], 0.04, 0.6), "door", trans(0, 0, 0.07)));
+        const pts = [], x0 = px - pw / 2 + 0.2, x1 = px + pw / 2 - 0.2, y0 = -ph / 2 + 0.2, y1 = ph / 2 - 0.2, sp = 0.5;
+        for (let x = x0; x <= x1 + 1e-6; x += sp) { pts.push([x, y0]); pts.push([x, y1]); }
+        for (let y = y0 + sp; y < y1 - 1e-6; y += sp) { pts.push([x0, y]); pts.push([x1, y]); }
+        own(addObj(rivetMesh, "rod", pts.map(([x, y]) => trans(x, y, 0.085))), pts.length);
+        own(addObj(stripe, "hazard", trans(side * 0.27, 0, 0.042)));
+        for (const y of [-1.7, 1.7]) own(addObj(handle, "gun", trans(side * (LW - 0.5), y, 0.09)));
+    }
+
+    const G = addGear({ N: 16, z: 0.65, style: "door", accent: true, x: 0, y: GY });
+    for (const side of [1, -1]) {
+        const motor = addGear({ N: 8, z: 0.65, meshWith: G, theta: side > 0 ? 0 : Math.PI });
+        const drum = addGear({ N: 20, z: 0.3, thick: 0.16, shaftWith: motor });
+        addGear({ N: 10, z: 0.3, thick: 0.16, accent: true, meshWith: drum, theta: side > 0 ? 0.3 : Math.PI - 0.3 });
+    }
+    scene.rate = T / G.r;
+    updateTrain(0);
+
+    const top = rackMesh(-1, T + 1, 0.3, [0, -1], [1, 0]);
+    const [tx, ty] = rackOrigin(G, Math.PI / 2, G.angle);
+    scene.leafL.push(addObj(top.mesh, "gun", mul(trans(tx, ty, 0.65), rotZ(top.phi))));
+    const bottom = rackMesh(-T - 1, 1, 0.3, [0, 1], [1, 0]);
+    const [bx, by] = rackOrigin(G, -Math.PI / 2, G.angle);
+    scene.leafR.push(addObj(bottom.mesh, "gun", mul(trans(bx, by, 0.65), rotZ(bottom.phi))));
+
+    const rail = boxMesh(22, 0.5, 0.2);
+    addObj(rail, "gun", trans(0, GY + 1.25, 0.3));
+    addObj(rail, "gun", trans(0, GY - 1.25, 0.3));
+
+    const boltBody = extrude(chamferRect(1.1, 0.5, 0.1, -0.4, 0), [], 0.36, 1);
+    const rod = cylinderMesh(0.09, 1, 14, "x"), lamp = boxMesh(0.16, 0.16, 0.06);
+    for (const x of [-3, -1, 1, 3]) {
+        const base = mul(trans(x, -2.55, 0.3), rotZ(Math.PI / 2));
+        addObj(boltBody, "gun", base);
+        scene.bolts.push({ base, rod: addObj(rod, "rod", base), lamp: addObj(lamp, "glow", mul(base, trans(-0.55, 0, 0.2))) });
+    }
+    timings.geometryMs = performance.now() - started;
+}
+
+// ---- shaders ----
+const GLOBALS = /* wgsl */ `
+struct G { vp: mat4x4f, cam: vec4f, right: vec4f, up: vec4f, keyDir: vec4f, keyCol: vec4f, p0: vec4f, c0: vec4f, p1: vec4f, c1: vec4f, p2: vec4f, c2: vec4f, glow: vec4f, misc: vec4f }
+@group(0) @binding(0) var<uniform> g: G;
+`;
+
+const LIT = GLOBALS + /* wgsl */ `
+struct Obj { m: mat4x4f, tint: vec4f, par: vec4f }
+@group(0) @binding(1) var<storage, read> objs: array<Obj>;
+@group(1) @binding(0) var tAlbedo: texture_2d<f32>;
+@group(1) @binding(1) var tOrm: texture_2d<f32>;
+@group(1) @binding(2) var tNormal: texture_2d<f32>;
+@group(1) @binding(3) var smp: sampler;
+
+const PI = 3.14159265;
+
+struct VOut { @builtin(position) pos: vec4f, @location(0) wp: vec3f, @location(1) n: vec3f, @location(2) uv: vec2f, @location(3) @interpolate(flat) id: u32 }
+
+@vertex fn vs(@location(0) p: vec3f, @location(1) n: vec3f, @location(2) uv: vec2f, @builtin(instance_index) id: u32) -> VOut {
+    let o = objs[id];
+    let w = o.m * vec4f(p, 1.0);
+    var r: VOut;
+    r.pos = g.vp * w;
+    r.wp = w.xyz;
+    r.n = (o.m * vec4f(n, 0.0)).xyz;
+    r.uv = uv;
+    r.id = id;
+    return r;
+}
+
+fn aces(c: vec3f) -> vec3f {
+    let m1 = mat3x3f(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
+    let m2 = mat3x3f(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
+    let v = m1 * c;
+    let a = v * (v + 0.0245786) - 0.000090537;
+    let b = v * (0.983729 * v + 0.4329510) + 0.238081;
+    return clamp(m2 * (a / b), vec3f(0.0), vec3f(1.0));
+}
+
+fn env(d: vec3f, rough: f32) -> vec3f {
+    let up = d.y * 0.5 + 0.5;
+    var c = mix(vec3f(0.05, 0.05, 0.06), vec3f(0.5, 0.5, 0.55), smoothstep(0.15, 0.85, up));
+    let k = normalize(vec3f(-0.3, 0.8, 0.5));
+    c = c + vec3f(1.0, 0.93, 0.85) * pow(max(dot(d, k), 0.0), mix(40.0, 2.0, rough)) * mix(2.5, 0.5, rough);
+    c = c + vec3f(0.35, 0.04, 0.04) * pow(abs(d.x), 3.0) * 0.5;
+    return mix(c, vec3f(0.25), rough * rough * 0.6);
+}
+
+fn direct(l: vec3f, radiance: vec3f, n: vec3f, v: vec3f, nv: f32, diff: vec3f, f0: vec3f, al: f32) -> vec3f {
+    let h = normalize(l + v);
+    let nl = saturate(dot(n, l));
+    let nh = saturate(dot(n, h));
+    let vh = saturate(dot(v, h));
+    let a2 = al * al;
+    let dd = nh * nh * (a2 - 1.0) + 1.0;
+    let ndf = a2 / (PI * dd * dd);
+    let gv = nl * sqrt(nv * nv * (1.0 - a2) + a2);
+    let gl = nv * sqrt(nl * nl * (1.0 - a2) + a2);
+    let vis = 0.5 / max(gv + gl, 1e-4);
+    let f = f0 + (vec3f(1.0) - f0) * pow(1.0 - vh, 5.0);
+    return radiance * nl * (diff / PI + f * (vis * ndf));
+}
+
+fn pointLight(pos: vec4f, col: vec4f, wp: vec3f, n: vec3f, v: vec3f, nv: f32, diff: vec3f, f0: vec3f, al: f32) -> vec3f {
+    let dv = pos.xyz - wp;
+    let d = max(length(dv), 0.01);
+    let window = pow(saturate(1.0 - pow(d / pos.w, 4.0)), 2.0);
+    return direct(dv / d, col.rgb * (pow(d, -col.w) * window), n, v, nv, diff, f0, al);
+}
+
+struct Panel { r: mat2x2f, off: vec2f, edge: f32, toward: vec2f, shade: f32 }
+
+fn wh(p: vec2f) -> f32 {
+    var q = fract(p * vec2f(123.34, 456.21));
+    q = q + dot(q, q + 45.32);
+    return fract(q.x * q.y);
+}
+
+const PANEL_ROW = 1.55;
+
+fn wallPanel(p: vec2f) -> Panel {
+    let row = floor(p.y / PANEL_ROW);
+    let w = mix(1.3, 2.7, wh(vec2f(row, 1.7)));
+    let cx = p.x + wh(vec2f(row, 7.3)) * w;
+    let col = floor(cx / w);
+    var local = vec2f(cx - col * w, p.y - row * PANEL_ROW);
+    var size = vec2f(w, PANEL_ROW);
+    var id = vec2f(col, row * 2.0);
+    if (wh(vec2f(col, row) + 3.9) > 0.62) {
+        size.y = PANEL_ROW * 0.5;
+        let upper = step(size.y, local.y);
+        local.y = local.y - upper * size.y;
+        id.y = id.y + upper;
+    }
+    let dl = local.x;
+    let dr = size.x - local.x;
+    let db = local.y;
+    let dt = size.y - local.y;
+    var out: Panel;
+    out.edge = min(min(dl, dr), min(db, dt));
+    out.toward = select(select(vec2f(0.0, -1.0), vec2f(0.0, 1.0), dt < db), select(vec2f(-1.0, 0.0), vec2f(1.0, 0.0), dr < dl), min(dl, dr) < min(db, dt));
+    let k = floor(wh(id + 5.1) * 4.0);
+    let c = cos(k * 1.5707963);
+    let s = sin(k * 1.5707963);
+    let flip = select(1.0, -1.0, wh(id + 8.4) > 0.5);
+    out.r = mat2x2f(vec2f(c * flip, s), vec2f(-s * flip, c));
+    out.off = vec2f(wh(id + 2.6), wh(id + 6.8)) * vec2f(3.1, 5.7);
+    out.shade = 0.84 + 0.3 * wh(id + 9.2);
+    return out;
+}
+
+@fragment fn fs(in: VOut) -> @location(0) vec4f {
+    let o = objs[in.id];
+    let kind = u32(o.tint.w + 0.5);
+    let dpx = dpdx(in.wp);
+    let dpy = dpdy(in.wp);
+    let dux = dpdx(in.uv);
+    let duy = dpdy(in.uv);
+    let fw = fwidth(in.uv.x + in.uv.y);
+    let isWall = kind == 4u;
+    let pnl = wallPanel(in.wp.xy);
+    let pr = mat2x2f(select(vec2f(1.0, 0.0), pnl.r[0], isWall), select(vec2f(0.0, 1.0), pnl.r[1], isWall));
+    let uvS = pr * in.uv + select(vec2f(0.0), pnl.off, isWall);
+    let gx = pr * dux;
+    let gy = pr * duy;
+    let tA = pow(textureSampleGrad(tAlbedo, smp, uvS, gx * 1.74, gy * 1.74), vec4f(2.2, 2.2, 2.2, 1.0));
+    let tO = textureSampleGrad(tOrm, smp, uvS, gx * 1.74, gy * 1.74);
+    var tN = textureSampleGrad(tNormal, smp, uvS, gx * 2.0, gy * 2.0).xyz * 2.0 - 1.0;
+    tN = vec3f(transpose(pr) * tN.xy, tN.z);
+    let nVar = dot(fwidth(tN), fwidth(tN)) + dot(fwidth(in.n), fwidth(in.n));
+
+    if (kind == 3u) { return vec4f(aces(o.tint.rgb * g.misc.x), 1.0); }
+
+    var nrm = normalize(in.n);
+    let v = normalize(g.cam.xyz - in.wp);
+    var albedo = o.tint.rgb;
+    var rough = o.par.x;
+    var metal = o.par.y;
+    var ao = 1.0;
+    if (kind == 0u || kind == 4u) {
+        albedo = tA.rgb * o.tint.rgb;
+        if (o.par.w > 0.5) { rough = o.par.x * tO.g; metal = o.par.y * tO.b; ao = tO.r; }
+        let d1 = cross(nrm, dpy);
+        let d2 = cross(dpx, nrm);
+        let tt = d2 * dux.x + d1 * duy.x;
+        let bb = d2 * dux.y + d1 * duy.y;
+        let inv = inverseSqrt(max(max(dot(tt, tt), dot(bb, bb)), 1e-12));
+        nrm = normalize(mat3x3f(tt * inv, bb * inv, nrm) * tN);
+        rough = clamp(sqrt(rough * rough + min(nVar * 2.0, 0.35)), 0.04, 1.0);
+        if (isWall) {
+            let groove = 1.0 - smoothstep(0.018, 0.04, pnl.edge);
+            let bevel = (1.0 - smoothstep(0.04, 0.09, pnl.edge)) * (1.0 - groove);
+            albedo = albedo * pnl.shade * mix(1.0, 0.3, groove);
+            ao = ao * mix(1.0, 0.45, groove);
+            nrm = normalize(nrm + vec3f(pnl.toward * bevel * 0.7, 0.0));
+        }
+    } else if (kind == 2u) {
+        let w = max(fw * 2.0, 0.01);
+        let ph = fract(2.0 * (in.uv.x + in.uv.y));
+        let red = smoothstep(0.0, w, ph) * (1.0 - smoothstep(0.5, 0.5 + w, ph));
+        albedo = mix(vec3f(0.0024, 0.0027, 0.0036), vec3f(0.54, 0.009, 0.009), red);
+    }
+
+    let a = max(rough, 0.0525);
+    let al = a * a;
+    let nv = max(dot(nrm, v), 1e-4);
+    let f0 = mix(vec3f(0.04), albedo, metal);
+    let diff = albedo * (1.0 - metal);
+
+    var col = direct(normalize(g.keyDir.xyz), g.keyCol.rgb, nrm, v, nv, diff, f0, al);
+    col = col + pointLight(g.p0, g.c0, in.wp, nrm, v, nv, diff, f0, al);
+    col = col + pointLight(g.p1, g.c1, in.wp, nrm, v, nv, diff, f0, al);
+    col = col + pointLight(g.p2, g.c2, in.wp, nrm, v, nv, diff, f0, al);
+
+    let sky = mix(vec3f(0.10, 0.10, 0.12), vec3f(0.42, 0.42, 0.46), nrm.y * 0.5 + 0.5);
+    let k0 = vec4f(-1.0, -0.0275, -0.572, 0.022);
+    let k1 = vec4f(1.0, 0.0425, 1.04, -0.04);
+    let rr = a * k0 + k1;
+    let a004 = min(rr.x * rr.x, exp2(-9.28 * nv)) * rr.x + rr.y;
+    let ab = vec2f(-1.04, 1.04) * a004 + rr.zw;
+    let spec = env(reflect(-v, nrm), a) * (f0 * ab.x + ab.y);
+    col = col + (diff * sky + spec) * (o.par.z * ao);
+
+    return vec4f(aces(col * g.misc.x), 1.0);
+}
+`;
+
+const UNLIT = GLOBALS + /* wgsl */ `
+struct Sprite { a: vec4f, b: vec4f, c: vec4f }
+@group(0) @binding(1) var<storage, read> sprites: array<Sprite>;
+@group(0) @binding(2) var logoTex: texture_2d<f32>;
+@group(0) @binding(3) var smp: sampler;
+
+struct SOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f, @location(1) @interpolate(flat) col: vec4f, @location(2) @interpolate(flat) kind: u32 }
+
+@vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> SOut {
+    var q = array<vec2f, 6>(vec2f(-0.5, -0.5), vec2f(0.5, -0.5), vec2f(0.5, 0.5), vec2f(-0.5, -0.5), vec2f(0.5, 0.5), vec2f(-0.5, 0.5));
+    let s = sprites[ii];
+    let c = q[vi];
+    let cs = cos(s.b.w);
+    let sn = sin(s.b.w);
+    let r = vec2f(c.x * cs - c.y * sn, c.x * sn + c.y * cs);
+    var wp = s.a.xyz + vec3f(r.x * s.b.x, r.y * s.b.y, 0.0);
+    if (s.b.z > 0.5) { wp = s.a.xyz + g.right.xyz * (r.x * s.b.x) + g.up.xyz * (r.y * s.b.y); }
+    var o: SOut;
+    o.pos = g.vp * vec4f(wp, 1.0);
+    o.uv = c + vec2f(0.5, 0.5);
+    o.col = s.c;
+    o.kind = u32(s.a.w + 0.5);
+    return o;
+}
+
+@fragment fn fs(in: SOut) -> @location(0) vec4f {
+    let d = length((in.uv - vec2f(0.5, 0.5)) * 2.0);
+    if (in.kind == 0u) {
+        let t = clamp(d, 0.0, 1.0);
+        let a = select(mix(0.85, 0.3, t / 0.45), mix(0.3, 0.0, (t - 0.45) / 0.55), t > 0.45);
+        let c = mix(vec3f(1.0, 0.027, 0.027), vec3f(0.54, 0.0055, 0.0055), clamp(t / 0.45, 0.0, 1.0));
+        return vec4f(c * (a * in.col.a), 0.0);
+    }
+    if (in.kind == 1u) {
+        let t = textureSampleLevel(logoTex, smp, vec2f(in.uv.x, 1.0 - in.uv.y), 0.0);
+        return vec4f(t.rgb * in.col.r, t.a);
+    }
+    if (in.kind == 2u) {
+        let t = clamp((d * 64.0 - 20.0) / 44.0, 0.0, 1.0);
+        let a = select(mix(0.75, 0.35, t / 0.7), mix(0.35, 0.0, (t - 0.7) / 0.3), t > 0.7);
+        return vec4f(0.0, 0.0, 0.0, a * in.col.a);
+    }
+    if (in.kind == 3u) {
+        let life = in.col.a;
+        let al = pow(1.0 - smoothstep(0.0, 1.0, d), 2.0);
+        let c = mix(vec3f(1.0, 0.1, 0.03), vec3f(1.0, 0.78, 0.45), life * life) * (1.0 + life * 3.0);
+        return vec4f(c * (al * min(1.0, life * 4.0)), 0.0);
+    }
+    let t = 1.0 - smoothstep(0.1, 1.0, d);
+    let a = t * t * in.col.a;
+    return vec4f(in.col.rgb * a, a);
+}
+`;
+
+// mode 0: bright-pass + 4x4 box downsample, 1/2: horizontal/vertical blur, 3: additive composite.
+const POST = /* wgsl */ `
+struct PU { mode: f32, strength: f32, pad0: f32, pad1: f32, texel: vec2f, dstInv: vec2f }
+@group(0) @binding(0) var<uniform> pu: PU;
+@group(0) @binding(1) var src: texture_2d<f32>;
+@group(0) @binding(2) var smp: sampler;
+
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+    return vec4f(p[i], 0.0, 1.0);
+}
+
+fn bright(c: vec3f) -> vec3f {
+    let l = max(c.r, max(c.g, c.b));
+    return c * smoothstep(0.5, 1.0, l);
+}
+
+@fragment fn fs(@builtin(position) fp: vec4f) -> @location(0) vec4f {
+    let uv = fp.xy * pu.dstInv;
+    let t = pu.texel;
+    if (pu.mode < 0.5) {
+        var s = vec3f(0.0);
+        for (var y = -1; y <= 1; y += 2) {
+            for (var x = -1; x <= 1; x += 2) {
+                s = s + bright(textureSampleLevel(src, smp, uv + vec2f(f32(x), f32(y)) * t, 0.0).rgb);
+            }
+        }
+        return vec4f(s * 0.25, 1.0);
+    }
+    if (pu.mode < 2.5) {
+        var dir = vec2f(0.0, t.y * 1.5);
+        if (pu.mode < 1.5) { dir = vec2f(t.x * 1.5, 0.0); }
+        var w = array<f32, 4>(0.1945946, 0.1216216, 0.054054, 0.016216);
+        var s = textureSampleLevel(src, smp, uv, 0.0).rgb * 0.227027;
+        for (var i = 0; i < 4; i++) {
+            let o = dir * f32(i + 1);
+            s = s + (textureSampleLevel(src, smp, uv + o, 0.0).rgb + textureSampleLevel(src, smp, uv - o, 0.0).rgb) * w[i];
+        }
+        return vec4f(s, 1.0);
+    }
+    return vec4f(textureSampleLevel(src, smp, uv, 0.0).rgb * pu.strength, 1.0);
+}
+`;
+
+// ---- simulation ----
+const hud = { percent: $("ds-boot-percent"), mb: $("ds-boot-mb"), fill: $("ds-boot-fill"), status: $("ds-boot-status") };
+let sim, profile, seed = 7, paused = false, ev = {}, lastT = 0;
+
+const SPARKS = 600;
+const fx = {
+    pos: new Float32Array(SPARKS * 3), vel: new Float32Array(SPARKS * 3), life: new Float32Array(SPARKS), ttl: new Float32Array(SPARKS).fill(1), size: new Float32Array(SPARKS), cursor: 0,
+    puffs: Array.from({ length: 56 }, () => ({ on: false, age: 0, life: 1, p: [0, 0, 0], v: [0, 0, 0], size: 1, grow: 2, peak: 0.3, spin: 0, rot: 0 })), puffCursor: 0,
+    spark(x, y, z, vx, vy, vz, size = 0.07) {
+        const i = this.cursor++ % SPARKS;
+        this.pos.set([x, y, z], i * 3); this.vel.set([vx, vy, vz], i * 3);
+        this.life[i] = 1; this.ttl[i] = 0.5 + Math.random() * 0.9; this.size[i] = size * (0.6 + Math.random() * 0.8);
+    },
+    puff(x, y, z, { vx = 0, vy = 0.6, vz = 0.5, size = 0.9, grow = 2.4, life = 1.8, spread = 0.5, peak = 0.32 } = {}) {
+        const s = this.puffs[this.puffCursor++ % this.puffs.length];
+        Object.assign(s, {
+            on: true, age: 0, life: life * (0.8 + Math.random() * 0.5), size: size * (0.7 + Math.random() * 0.6), grow, peak, spin: (Math.random() - 0.5) * 0.6, rot: Math.random() * 6.28,
+            p: [x + (Math.random() - 0.5) * spread * 0.4, y + (Math.random() - 0.5) * spread * 0.4, z],
+            v: [vx + (Math.random() - 0.5) * spread, vy + (Math.random() - 0.5) * spread, vz + Math.random() * 0.3],
+        });
+    },
+    update(dt) {
+        for (let i = 0; i < SPARKS; i++) {
+            if (this.life[i] <= 0) continue;
+            this.life[i] = Math.max(0, this.life[i] - dt / this.ttl[i]);
+            this.vel[i * 3 + 1] -= 9 * dt;
+            const drag = 1 - 1.4 * dt;
+            for (let a = 0; a < 3; a++) { this.vel[i * 3 + a] *= drag; this.pos[i * 3 + a] += this.vel[i * 3 + a] * dt; }
+        }
+        for (const s of this.puffs) {
+            if (!s.on) continue;
+            s.age += dt;
+            if (s.age / s.life >= 1) { s.on = false; continue; }
+            for (let a = 0; a < 3; a++) { s.p[a] += s.v[a] * dt; s.v[a] *= 1 - 0.9 * dt; }
+            s.rot += s.spin * dt;
+        }
+    },
+    clear() { this.life.fill(0); this.puffs.forEach((s) => (s.on = false)); },
+};
+
+function resetSim() {
+    profile = makeProfile(seed);
+    sim = { t: 0, pv: 0, doneT: null, open: 0, d: 0, bolts: 0, speed: 0, raw: 0 };
+    fx.clear();
+    ev = {}; lastT = 0;
+}
+
+function sceneEvents(s, dt) {
+    if (s.t < lastT) ev = {};
+    lastT = s.t;
+    for (let i = chance(s.speed * dt * 520); i > 0; i--) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        fx.spark(side * (T * s.d + 0.03), rand(-2.1, 2.1), 0.12, side * rand(-0.5, 2.5), rand(-1, 3.5), rand(0.5, 3));
+    }
+    if (!ev.bolts && s.bolts > 0.05) {
+        ev.bolts = true;
+        for (const x of [-3, -1, 1, 3]) for (let i = 0; i < 4; i++) fx.puff(x, -2.1, 0.5, { vy: rand(-0.4, 0.5), vx: rand(-0.6, 0.6), size: 0.7, life: 1.8 });
+    }
+    if (s.open > 0.02 && (!ev.open || s.t - ev.puff > 0.18) && s.open < 0.85) {
+        ev.open = true; ev.puff = s.t;
+        for (const side of [-1, 1]) fx.puff(side * (T * s.d), rand(-2.2, 2.2), 0.4, { vx: -side * 0.4, vy: rand(-0.2, 0.5), size: 1.0, life: 2.2, peak: 0.28 });
+    }
+}
+
+function step(dt) {
+    sim.t += dt;
+    sim.raw = boot.done ? 1 : Math.min(0.99, boot.progress());
+    sim.pv += (sim.raw - sim.pv) * (1 - Math.exp(-dt * 3.2));
+    if (sim.raw >= 1 && sim.pv > 0.9985) sim.pv = 1;
+    if (sim.pv >= 1 && sim.doneT === null) sim.doneT = sim.t;
+    sim.bolts = smooth(0.86, 0.94, sim.pv);
+    sim.open = sim.doneT === null ? 0 : easeInOut(clamp01((sim.t - sim.doneT - OPEN_DELAY) / OPEN_SECONDS));
+    const crack = CRACK * (1 - Math.pow(1 - clamp01(sim.pv / 0.9), 2));
+    const d = crack + (1 - crack) * sim.open;
+    sim.speed = Math.abs(d - sim.d) / dt;
+    sim.d = d;
+    sceneEvents(sim, dt);
+    fx.update(dt);
+}
+
+function restart(newSeed = true) {
+    if (newSeed) seed += 1;
+    resetSim();
+    if (reducedMotion) {
+        sim.pv = sim.raw = 1; sim.doneT = 0; sim.t = 100;
+        step(STEP);
+        paused = true;
+    } else if (frozenAt !== null) {
+        for (let t = 0; t < frozenAt; t += STEP) step(STEP);
+        paused = true;
+    } else {
+        paused = false;
+    }
+}
+
+let hudKey = "";
+function updateHud() {
+    const pct = String(Math.floor(sim.pv * 100 + 1e-6)).padStart(3, "0");
+    const status = sim.open >= 1 ? "Sistema en línea" : sim.open > 0 ? "Abriendo compuerta" : sim.bolts > 0.05 ? "Liberando seguros" : sim.t < START_DELAY ? "Iniciando" : "Descargando núcleo WASM";
+    const mb = `MB ${(boot.bytes / 1048576).toFixed(1)}`;
+    const key = pct + mb + status;
+    if (key === hudKey) return;
+    hudKey = key;
+    hud.percent.textContent = pct;
+    hud.mb.textContent = mb;
+    hud.fill.style.width = `${sim.pv * 100}%`;
+    hud.status.textContent = status;
+}
+
+// ---- GPU ----
+async function main() {
+    if (reducedMotion || !navigator.gpu) throw new Error("boot door disabled");
+    const devicePromise = navigator.gpu.requestAdapter({ powerPreference: "high-performance" }).then((adapter) => adapter.requestDevice());
+    const presets = [STEEL_DOOR, STEEL_GUN, STEEL_WALL];
+    const cachePromise = readSteelCache(presets);
+    buildScene();
+    const [device, cached] = await Promise.all([devicePromise, cachePromise]);
+    device.addEventListener("uncapturederror", (e) => console.error("WebGPU:", e.error.message));
+
+    const valid = cached.map((e, i) => e && ["albedo", "orm", "normal"].every((k) => e[k] && e[k].byteLength === presets[i].size * presets[i].size * 4));
+    const needBake = valid.some((v) => !v);
+    timings.bakeCached = !needBake;
+
+    const canvas = $("ds-boot-stage");
+    const ctx = canvas.getContext("webgpu");
+    const baseFormat = navigator.gpu.getPreferredCanvasFormat();
+    const format = `${baseFormat}-srgb`;
+    ctx.configure({ device, format: baseFormat, alphaMode: "opaque", usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING, viewFormats: [format] });
+
+    const vertexBuffer = device.createBuffer({ size: geo.v.length * 4, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(vertexBuffer, 0, new Float32Array(geo.v));
+    const indexBuffer = device.createBuffer({ size: geo.i.length * 4, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(indexBuffer, 0, new Uint32Array(geo.i));
+
+    const tPipes = performance.now();
+    const litModule = device.createShaderModule({ code: LIT }), unlitModule = device.createShaderModule({ code: UNLIT }), postModule = device.createShaderModule({ code: POST });
+    const premultiplied = { color: { srcFactor: "one", dstFactor: "one-minus-src-alpha", operation: "add" }, alpha: { srcFactor: "one", dstFactor: "one-minus-src-alpha", operation: "add" } };
+    const additive = { color: { srcFactor: "one", dstFactor: "one", operation: "add" }, alpha: { srcFactor: "one", dstFactor: "one", operation: "add" } };
+    const [lit, unlit, post, steelPipes] = await Promise.all([
+        device.createRenderPipelineAsync({
+            layout: "auto",
+            vertex: { module: litModule, entryPoint: "vs", buffers: [{ arrayStride: 32, attributes: [{ shaderLocation: 0, offset: 0, format: "float32x3" }, { shaderLocation: 1, offset: 12, format: "float32x3" }, { shaderLocation: 2, offset: 24, format: "float32x2" }] }] },
+            fragment: { module: litModule, entryPoint: "fs", targets: [{ format }] },
+            primitive: { topology: "triangle-list", cullMode: "back" },
+            depthStencil: { format: "depth24plus", depthWriteEnabled: true, depthCompare: "less" },
+            multisample: { count: MSAA },
+        }),
+        device.createRenderPipelineAsync({
+            layout: "auto",
+            vertex: { module: unlitModule, entryPoint: "vs" },
+            fragment: { module: unlitModule, entryPoint: "fs", targets: [{ format, blend: premultiplied }] },
+            primitive: { topology: "triangle-list", cullMode: "none" },
+            depthStencil: { format: "depth24plus", depthWriteEnabled: false, depthCompare: "less-equal" },
+            multisample: { count: MSAA },
+        }),
+        device.createRenderPipelineAsync({
+            layout: "auto",
+            vertex: { module: postModule, entryPoint: "vs" },
+            fragment: { module: postModule, entryPoint: "fs", targets: [{ format, blend: additive }] },
+            primitive: { topology: "triangle-list" },
+        }),
+        createSteelPipelines(device, { bake: needBake }),
+    ]);
+    timings.pipelinesMs = performance.now() - tPipes;
+
+    // Textures: upload cached bytes when valid, otherwise bake; the mip chain is always rebuilt on the GPU.
+    const tBake = performance.now();
+    const steels = presets.map((opts, i) => {
+        const steel = createSteel(device, opts);
+        steel.needsBake = !valid[i];
+        if (valid[i]) uploadSteel(device, steel, cached[i]);
+        return steel;
+    });
+    const bakeDone = submitSteel(device, steelPipes, steels).then(() => { timings.bakeMs = performance.now() - tBake; });
+    timings.bakeMs = performance.now() - tBake;
+
+    const sampler = device.createSampler({ addressModeU: "repeat", addressModeV: "repeat", magFilter: "linear", minFilter: "linear", mipmapFilter: "linear", maxAnisotropy: 8 });
+    const linearClamp = device.createSampler({ magFilter: "linear", minFilter: "linear", addressModeU: "clamp-to-edge", addressModeV: "clamp-to-edge" });
+    const texGroups = {};
+    ["door", "gun", "wall"].forEach((name, i) => {
+        const v = steels[i].views;
+        texGroups[name] = device.createBindGroup({ layout: lit.getBindGroupLayout(1), entries: [{ binding: 0, resource: v.albedo }, { binding: 1, resource: v.orm }, { binding: 2, resource: v.normal }, { binding: 3, resource: sampler }] });
+    });
+
+    const globals = new Float32Array(68);
+    const globalsBuffer = device.createBuffer({ size: globals.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const objData = new Float32Array(objs.length * 24);
+    const objBuffer = device.createBuffer({ size: objData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    const MAX_SPRITES = 720;
+    const spriteData = new Float32Array(MAX_SPRITES * 12);
+    const spriteBuffer = device.createBuffer({ size: spriteData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    const LOGO_W = 1200, LOGO_H = 280;
+    const logoTexture = device.createTexture({ size: [LOGO_W, LOGO_H], format: "rgba8unorm-srgb", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT });
+    const litGlobals = device.createBindGroup({ layout: lit.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: globalsBuffer } }, { binding: 1, resource: { buffer: objBuffer } }] });
+    const unlitGlobals = device.createBindGroup({ layout: unlit.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: globalsBuffer } }, { binding: 1, resource: { buffer: spriteBuffer } }, { binding: 2, resource: logoTexture.createView() }, { binding: 3, resource: linearClamp }] });
+    const postUniform = device.createBuffer({ size: 1024, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+
+    objs.forEach((o, i) => {
+        const st = STYLE[o.style];
+        objData.set(o.local, i * 24);
+        objData.set([st.tint[0], st.tint[1], st.tint[2], st.kind, ...st.par], i * 24 + 16);
+    });
+
+    // ---- size-dependent targets ----
+    let W = 0, H = 0, msaaView, depthView, bloomA, bloomB, targets = [], bloomGroups, camDistance = 17, aspect = 1;
+    function resize() {
+        const dpr = Math.min(devicePixelRatio || 1, 1.5);
+        const w = Math.max(1, Math.floor(innerWidth * dpr)), h = Math.max(1, Math.floor(innerHeight * dpr));
+        if (w === W && h === H) return;
+        W = w; H = h;
+        canvas.width = W; canvas.height = H;
+        targets.forEach((t) => t.destroy());
+        const make = (desc) => { const t = device.createTexture(desc); targets.push(t); return t.createView(); };
+        targets = [];
+        msaaView = make({ size: [W, H], sampleCount: MSAA, format, usage: GPUTextureUsage.RENDER_ATTACHMENT });
+        depthView = make({ size: [W, H], sampleCount: MSAA, format: "depth24plus", usage: GPUTextureUsage.RENDER_ATTACHMENT });
+        const bw = Math.max(1, Math.ceil(W / 4)), bh = Math.max(1, Math.ceil(H / 4));
+        const small = () => make({ size: [bw, bh], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+        bloomA = small(); bloomB = small();
+        const slot = (i, mode, texel, dst) => device.queue.writeBuffer(postUniform, i * 256, new Float32Array([mode, 1, 0, 0, texel[0], texel[1], dst[0], dst[1]]));
+        slot(0, 0, [1 / W, 1 / H], [1 / bw, 1 / bh]);
+        slot(1, 1, [1 / bw, 1 / bh], [1 / bw, 1 / bh]);
+        slot(2, 2, [1 / bw, 1 / bh], [1 / bw, 1 / bh]);
+        slot(3, 3, [1 / bw, 1 / bh], [1 / W, 1 / H]);
+        const group = (i, view) => device.createBindGroup({ layout: post.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: postUniform, offset: i * 256, size: 32 } }, { binding: 1, resource: view }, { binding: 2, resource: linearClamp }] });
+        bloomGroups = { h: group(1, bloomA), v: group(2, bloomB), out: group(3, bloomA), slot0: (view) => group(0, view) };
+        aspect = W / H;
+        const half = Math.tan((35 * Math.PI) / 360);
+        camDistance = Math.max(12.6 / (2 * half), 17 / (aspect * 2 * half));
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    // ---- per frame ----
+    const proj = () => perspective(35, aspect, 0.1, 80);
+    const setLight = (o, x, y, z, range, r, gg, b, decay) => { globals.set([x, y, z, range], o); globals.set([r, gg, b, decay], o + 4); };
+    let bloomStrength = 0.5;
+
+    function applyScene() {
+        const s = sim;
+        const d = s.d;
+        const level = 0.12 + 0.88 * smooth(0, 0.65, s.open);
+        const leak = clamp01(d * 6) * 0.35 + 0.65 * smooth(0, 0.4, s.open);
+        const pulse = 0.85 + Math.sin(s.t * 7) * 0.15, k = s.pv < 1 ? pulse : 1;
+        const glow = [(0.5 + 1.4 * s.pv) * k, 0.06 + 0.1 * s.pv, 0.06];
+        const sway = Math.sin(s.t * 0.35) * 0.12;
+        const eye = [camDistance * 0.15 + sway, camDistance * 0.045, camDistance];
+        const cam = lookAt(eye, [0, LOOK_Y, 0]);
+        globals.set(mul(proj(), cam.view), 0);
+        globals.set([...eye, 0], 16);
+        globals.set([...cam.right, 0], 20);
+        globals.set([...cam.up, 0], 24);
+        globals.set([...norm3([-7, 9, 11]), 0], 28);
+        globals.set([2.0, 1.386, 0.884, 0], 32);
+        setLight(36, 10, -3, 5, 26, 70, 1.91, 1.91, 2);
+        setLight(44, -10, 4, 4, 24, 32.4, 0.33, 0.33, 2);
+        setLight(52, 0, 0, -2.2, 14, 30 + 240 * leak, (30 + 240 * leak) * 0.0273, (30 + 240 * leak) * 0.0273, 1.6);
+        globals.set([...glow, s.t], 60);
+        globals.set([1.05 / 0.6, 0, 0, 0], 64);
+        bloomStrength = (0.5 - 0.1 * smooth(0.3, 1, s.open)) * 1.6;
+
+        // leaves slide, gears turn, bolts retract
+        updateTrain(scene.rate * d);
+        const put = (i, m) => objData.set(m, i * 24);
+        for (const g of scene.gearObjs) put(g.obj, mul(trans(g.x, g.y, g.z), rotZ(g.angle)));
+        for (const [list, dx] of [[scene.leafL, -T * d], [scene.leafR, T * d]]) {
+            for (const i of list) {
+                const o = objs[i];
+                objData.set(o.local, i * 24);
+                objData[i * 24 + 12] += dx;
+            }
+        }
+        for (const i of scene.glowObjs) objData.set(glow, i * 24 + 16);
+        for (const b of scene.bolts) {
+            const u = s.bolts, lit_ = 1 - u;
+            put(b.rod, mul(b.base, trans(0.75 - 0.5 - u * (0.75 - 0.1), 0, 0)));
+            objData.set([0.25 + lit_ * 2.4, 0.06 + lit_ * 0.1, 0.06], b.lamp * 24 + 16);
+        }
+
+        // sprites: halo, logo, contact shadows, smoke, sparks
+        let n = 0;
+        const put12 = (x, y, z, kind, w, h, bb, rot, r, g, b, a) => { spriteData.set([x, y, z, kind, w, h, bb, rot, r, g, b, a], n * 12); n++; };
+        put12(0, 0, -5.2, 0, 11, 7, 0, 0, 1, 1, 1, leak * 0.5);
+        put12(0, 0, -1.6, 1, 6.4, (6.4 * LOGO_H) / LOGO_W, 0, 0, level, level, level, 1);
+        for (const [x, y, z, size] of shadows) put12(x, y, z, 2, size, size, 0, 0, 0, 0, 0, 1);
+        for (const p of fx.puffs) {
+            if (!p.on) continue;
+            const t = p.age / p.life, a = p.peak * Math.min(1, t / 0.12) * (1 - t) * (1 - t), size = p.size * (1 + p.grow * t);
+            put12(p.p[0], p.p[1], p.p[2], 4, size, size, 1, p.rot, 0.58, 0.55, 0.58, a);
+        }
+        for (let i = 0; i < SPARKS && n < MAX_SPRITES; i++) {
+            if (fx.life[i] <= 0) continue;
+            put12(fx.pos[i * 3], fx.pos[i * 3 + 1], fx.pos[i * 3 + 2], 3, fx.size[i], fx.size[i], 1, 0, 0, 0, 0, fx.life[i]);
+        }
+        return n;
+    }
+
+    function render() {
+        const spriteCount = applyScene();
+        device.queue.writeBuffer(globalsBuffer, 0, globals);
+        device.queue.writeBuffer(objBuffer, 0, objData);
+        device.queue.writeBuffer(spriteBuffer, 0, spriteData, 0, spriteCount * 12);
+        device.queue.writeBuffer(postUniform, 3 * 256 + 4, new Float32Array([bloomStrength]));
+
+        const encoder = device.createCommandEncoder();
+        const swTexture = ctx.getCurrentTexture();
+        const swView = swTexture.createView({ format });
+        const pass = encoder.beginRenderPass({
+            colorAttachments: [{ view: msaaView, resolveTarget: swView, clearValue: { r: 0.0015, g: 0.0015, b: 0.0024, a: 1 }, loadOp: "clear", storeOp: "discard" }],
+            depthStencilAttachment: { view: depthView, depthClearValue: 1, depthLoadOp: "clear", depthStoreOp: "discard" },
+        });
+        pass.setPipeline(lit);
+        pass.setBindGroup(0, litGlobals);
+        pass.setVertexBuffer(0, vertexBuffer);
+        pass.setIndexBuffer(indexBuffer, "uint32");
+        for (const name of ["door", "gun", "wall"]) {
+            pass.setBindGroup(1, texGroups[name]);
+            for (const dr of draws) if (dr.group === name) pass.drawIndexed(dr.mesh.count, dr.count, dr.mesh.first, 0, dr.first);
+        }
+        pass.setPipeline(unlit);
+        pass.setBindGroup(0, unlitGlobals);
+        pass.draw(6, spriteCount);
+        pass.end();
+
+        const blit = (view, group, load) => {
+            const p = encoder.beginRenderPass({ colorAttachments: [{ view, clearValue: { r: 0, g: 0, b: 0, a: 0 }, loadOp: load ? "load" : "clear", storeOp: "store" }] });
+            p.setPipeline(post);
+            p.setBindGroup(0, group);
+            p.draw(3);
+            p.end();
+        };
+        blit(bloomA, bloomGroups.slot0(swView), false);
+        blit(bloomB, bloomGroups.h, false);
+        blit(bloomA, bloomGroups.v, false);
+        blit(swView, bloomGroups.out, true);
+        device.queue.submit([encoder.finish()]);
+    }
+
+    restart(false);
+    updateHud();
+    render();
+    timings.firstFrameMs = performance.now();
+
+    let last = performance.now(), acc = 0, running = true;
+    function frame(now) {
+        if (!running) return;
+        requestAnimationFrame(frame);
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (!paused) {
+            acc += dt;
+            while (acc >= STEP) { step(STEP); acc -= STEP; }
+        }
+        updateHud();
+        render();
+        if (sim.open >= 1) {
+            running = false;
+            boot.finish(() => device.destroy());
+        }
+    }
+    requestAnimationFrame(frame);
+
+    await device.queue.onSubmittedWorkDone();
+    $("ds-boot").classList.add("gpu");
+
+    // After the first frame: logotype, then persist the freshly baked textures.
+    setTimeout(async () => {
+        try {
+            await Promise.race([Promise.all([document.fonts.load('900 125px "Orbitron"'), document.fonts.load('700 29px "Rajdhani"')]), new Promise((r) => setTimeout(r, 1500))]);
+            const c = document.createElement("canvas");
+            c.width = LOGO_W; c.height = LOGO_H;
+            const x = c.getContext("2d");
+            x.textAlign = "center"; x.textBaseline = "middle";
+            x.letterSpacing = "9px";
+            x.font = '900 125px "Orbitron", sans-serif';
+            const fill = x.createLinearGradient(0, 60, 0, 180);
+            fill.addColorStop(0, "#ffffff"); fill.addColorStop(0.5, "#ffb4b4"); fill.addColorStop(1, "#ff3e3e");
+            x.shadowColor = "#ff2e2e"; x.shadowBlur = 25; x.fillStyle = "#ff2e2e"; x.fillText("DIARSPEICHER", 600, 117);
+            x.shadowBlur = 8; x.fillText("DIARSPEICHER", 600, 117);
+            x.shadowBlur = 0; x.fillStyle = fill; x.fillText("DIARSPEICHER", 600, 117);
+            x.letterSpacing = "13px";
+            x.font = '700 29px "Rajdhani", sans-serif';
+            x.shadowColor = "#c21818"; x.shadowBlur = 10; x.fillStyle = "#a3abb8";
+            x.fillText("ARCHIVO PERSONAL  ·  IRON BLOOD", 600, 220);
+            device.queue.copyExternalImageToTexture({ source: c }, { texture: logoTexture, premultipliedAlpha: true }, [LOGO_W, LOGO_H]);
+        } catch (e) {
+            console.error("logo", e);
+        }
+        await bakeDone;
+        for (const steel of steels.filter((s) => s.needsBake)) {
+            try { await writeSteelCache(steel.opts, await readbackSteel(device, steel)); } catch { /* cache is optional */ }
+        }
+    }, 0);
+}
+
+main().catch(() => boot.fallback());
+    </script>
     <div id="app"></div>
 
     <div id="blazor-error-ui">
@@ -24,6 +1479,61 @@
     </div>
 
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
-    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
+    <script>
+        (() => {
+            const encoding = (() => {
+                if (typeof DecompressionStream === "undefined") {
+                    return null;
+                }
+                try {
+                    new DecompressionStream("brotli");
+                    return { extension: ".br", format: "brotli" };
+                } catch {
+                    return { extension: ".gz", format: "gzip" };
+                }
+            })();
+            const compressedTypes = new Set(["dotnetwasm", "assembly"]);
+            const boot = window.__dsBoot;
+
+            function counter() {
+                return new TransformStream({
+                    transform(chunk, controller) {
+                        boot.bytes += chunk.byteLength;
+                        controller.enqueue(chunk);
+                    },
+                });
+            }
+
+            async function fetchCounted(defaultUri) {
+                const response = await fetch(defaultUri);
+                if (!response.body) {
+                    return response;
+                }
+                return new Response(response.body.pipeThrough(counter()), { status: response.status, headers: response.headers });
+            }
+
+            async function fetchCompressed(defaultUri) {
+                const response = await fetch(defaultUri + encoding.extension);
+                if (!response.ok || !response.body) {
+                    return fetchCounted(defaultUri);
+                }
+                const body = response.body.pipeThrough(counter()).pipeThrough(new DecompressionStream(encoding.format));
+                return new Response(body, { headers: { "content-type": "application/wasm" } });
+            }
+
+            function loadBootResource(type, name, defaultUri) {
+                if (type === "dotnetjs" || type.startsWith("js")) {
+                    return undefined;
+                }
+                return encoding && compressedTypes.has(type) ? fetchCompressed(defaultUri) : fetchCounted(defaultUri);
+            }
+
+            Blazor.start({ loadBootResource }).finally(() => {
+                boot.done = true;
+            });
+        })();
+    </script>
 </body>
+
 </html>
